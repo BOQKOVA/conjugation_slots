@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Conjugation Slots · Russian Gym</title>
+<meta name="description" content="Conjugation Slots: a slot-machine game for A1 learners of Russian. Spin tense, pronoun and verb, then type the correct present, past or future form.">
+<meta name="theme-color" content="#FE98C0">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FE98C0'/%3E%3Cstop offset='1' stop-color='%233DD0EB'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='url(%23g)' stroke='%23000' stroke-width='5'/%3E%3Ctext x='32' y='46' text-anchor='middle' font-family='Bricolage Grotesque, Arial Black, sans-serif' font-weight='800' font-size='38' fill='%23000'%3EB%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Bricolage Grotesque has no Cyrillic glyphs, so Rubik (same chunky feel) fills in for Russian letters -->
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Rubik:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pink:#FE98C0; --green:#80EB3D; --blue:#3DD0EB; --red:#EB583D;
+  --ink:#000; --paper:#fff; --cream:#FFF6EE; --gold:#FFD84D;
+  --display:'Bricolage Grotesque','Rubik',system-ui,sans-serif;
+  --body:'Rubik',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --rh:96px;   /* reel row height */
+  --L:84px;    /* lever rod length */
+  --sh:6px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{
+  font-family:var(--body); color:var(--ink); background:var(--cream);
+  background-image:radial-gradient(rgba(0,0,0,.12) 1.2px,transparent 1.4px);
+  background-size:22px 22px; min-height:100vh; min-height:100dvh;
+  -webkit-tap-highlight-color:transparent;
+}
+h1,h2,h3,.display{font-family:var(--display)}
+button{font:inherit;color:inherit}
+
+/* ---------- back link ---------- */
+.back{
+  position:fixed; top:12px; left:12px; z-index:50;
+  font-family:var(--display); font-weight:800; font-size:14px; text-decoration:none; color:#000;
+  background:#fff; border:3px solid #000; border-radius:999px; padding:6px 14px;
+  box-shadow:3px 3px 0 #000; transition:transform .12s, box-shadow .12s;
+}
+.back:hover{transform:translate(-1px,-1px); box-shadow:4px 4px 0 #000; background:var(--pink)}
+.back:active{transform:translate(2px,2px); box-shadow:1px 1px 0 #000}
+
+main{max-width:880px; margin:0 auto; padding:70px 16px 40px}
+
+/* ---------- generic ---------- */
+.card{background:#fff; border:3px solid #000; border-radius:22px; box-shadow:var(--sh) var(--sh) 0 #000; padding:20px}
+.btn{
+  font-family:var(--display); font-weight:800; font-size:17px; cursor:pointer;
+  background:#fff; border:3px solid #000; border-radius:14px; padding:10px 18px;
+  box-shadow:4px 4px 0 #000; transition:transform .1s, box-shadow .1s, background .15s;
+  display:inline-flex; align-items:center; justify-content:center; gap:8px; touch-action:manipulation;
+}
+.btn:hover:not(:disabled){transform:translate(-1px,-1px); box-shadow:5px 5px 0 #000}
+.btn:active:not(:disabled){transform:translate(3px,3px); box-shadow:1px 1px 0 #000}
+.btn:disabled{opacity:.45; cursor:not-allowed}
+.btn:focus-visible,.opt:focus-visible,.lever:focus-visible,.tab:focus-visible,.back:focus-visible{outline:3px dashed #000; outline-offset:3px}
+.btn.pink{background:var(--pink)} .btn.green{background:var(--green)} .btn.blue{background:var(--blue)} .btn.red{background:var(--red)}
+.btn.big{font-size:22px; padding:14px 28px; border-radius:18px}
+.btn.small{font-size:14px; padding:7px 12px; box-shadow:3px 3px 0 #000; border-radius:11px}
+
+.end{background:var(--pink); border-radius:6px; padding:0 3px; margin:0 1px; box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.ok .end{background:var(--green)}
+.fb.ok .end{background:#fff}
+
+/* ---------- start screen ---------- */
+.title-block{text-align:center; margin-bottom:26px}
+.tag{
+  display:inline-block; font-family:var(--display); font-weight:800; font-size:13px; letter-spacing:.08em; text-transform:uppercase;
+  background:var(--green); border:3px solid #000; border-radius:999px; padding:4px 12px; box-shadow:3px 3px 0 #000; transform:rotate(-3deg);
+}
+h1.logo{
+  font-size:clamp(46px,11vw,92px); line-height:.9; margin:18px 0 10px; letter-spacing:-.03em; font-weight:800;
+}
+h1.logo span{display:inline-block; background:var(--pink); border:4px solid #000; border-radius:20px; padding:0 14px 6px; box-shadow:6px 6px 0 #000; transform:rotate(1.5deg); margin-top:8px}
+.lead{font-size:18px; max-width:520px; margin:12px auto 0; line-height:1.45}
+.picker{margin-bottom:20px}
+.picker h2{margin:0 0 12px; font-size:22px}
+.opts{display:grid; grid-template-columns:repeat(4,1fr); gap:12px}
+.opt{
+  cursor:pointer; text-align:left; background:#fff; border:3px solid #000; border-radius:16px; padding:12px;
+  box-shadow:4px 4px 0 #000; transition:transform .1s, box-shadow .1s, background .15s; touch-action:manipulation;
+  display:flex; flex-direction:column; gap:4px; min-height:92px;
+}
+.opt:hover{transform:translate(-1px,-1px); box-shadow:5px 5px 0 #000}
+.opt .o-title{font-family:var(--display); font-weight:800; font-size:17px; line-height:1.1}
+.opt .o-sub{font-size:13px; opacity:.75}
+.opt .o-ic{font-size:22px}
+.opt[aria-pressed="true"]{background:var(--blue); transform:translate(2px,2px); box-shadow:2px 2px 0 #000}
+.opt[aria-pressed="true"] .o-title::after{content:" ✓"}
+#tenseOpts .opt[data-v="present"][aria-pressed="true"]{background:var(--pink)}
+#tenseOpts .opt[data-v="past"][aria-pressed="true"]{background:var(--blue)}
+#tenseOpts .opt[data-v="future"][aria-pressed="true"]{background:var(--green)}
+#tenseOpts .opt[data-v="mix"][aria-pressed="true"]{background:linear-gradient(135deg,var(--blue),var(--pink) 55%,var(--green))}
+#groupOpts .opt[aria-pressed="true"]{background:var(--gold)}
+.start-row{display:flex; align-items:center; justify-content:center; gap:18px; flex-wrap:wrap; margin-top:26px}
+.best-line{font-family:var(--display); font-weight:700; background:#fff; border:3px solid #000; border-radius:12px; padding:8px 12px; box-shadow:3px 3px 0 #000}
+.rules{text-align:center; font-size:14px; margin-top:22px; opacity:.8; line-height:1.6}
+
+/* ---------- HUD ---------- */
+.hud{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-bottom:34px}
+.pill{
+  font-family:var(--display); font-weight:800; font-size:17px; background:#fff; border:3px solid #000; border-radius:999px;
+  padding:6px 14px; box-shadow:3px 3px 0 #000; display:flex; align-items:center; gap:6px; white-space:nowrap;
+}
+.pill.mode{background:var(--gold); font-size:14px}
+.hearts span{display:inline-block; transition:transform .3s}
+.hearts span.lost{filter:grayscale(1); opacity:.35; transform:scale(.8)}
+.hearts span.pop{animation:heartPop .6s}
+@keyframes heartPop{0%{transform:scale(1)}30%{transform:scale(1.6) rotate(-15deg)}100%{transform:scale(.8)}}
+.jp-dots{display:flex; gap:4px}
+.jp-dots i{width:12px; height:12px; border-radius:50%; border:2.5px solid #000; background:#fff; display:block}
+.jp-dots i.on{background:var(--green)}
+#coinPill.bump{animation:bump .4s}
+@keyframes bump{50%{transform:scale(1.18)}}
+
+/* ---------- machine ---------- */
+.machine-wrap{display:flex; align-items:flex-start; justify-content:center; gap:0}
+.cabinet{
+  flex:1; max-width:720px; min-width:0; position:relative; outline:none;
+  background:var(--pink); border:4px solid #000; border-radius:30px 30px 24px 24px; box-shadow:8px 8px 0 #000;
+  padding:16px 16px 0;
+}
+.cabinet.shake{animation:shake .5s}
+@keyframes shake{
+  10%,90%{transform:translateX(-3px) rotate(-.4deg)} 20%,80%{transform:translateX(6px) rotate(.6deg)}
+  30%,50%,70%{transform:translateX(-10px) rotate(-.8deg)} 40%,60%{transform:translateX(10px) rotate(.8deg)}
+}
+.marquee{
+  text-align:center; margin:-38px auto 14px; width:fit-content; max-width:100%;
+  background:#000; color:#fff; border:4px solid #000; border-radius:16px; padding:6px 18px;
+  font-family:var(--display); font-weight:800; font-size:clamp(17px,4.4vw,26px); letter-spacing:.06em; box-shadow:4px 4px 0 var(--blue);
+}
+.marquee b{color:var(--green)}
+.frame{
+  position:relative; background:#000; border:4px solid #000; border-radius:24px; padding:30px 20px 24px;
+}
+.bulb{
+  position:absolute; width:11px; height:11px; border-radius:50%; background:#fff; border:2px solid #000;
+  transform:translate(-50%,-50%); animation:blinkA 1.2s infinite steps(1);
+}
+.bulb.b{animation-name:blinkB}
+@keyframes blinkA{0%{background:var(--gold); box-shadow:0 0 8px 2px var(--gold)}50%{background:#555; box-shadow:none}}
+@keyframes blinkB{0%{background:#555; box-shadow:none}50%{background:var(--pink); box-shadow:0 0 8px 2px var(--pink)}}
+.frame.party .bulb{animation-duration:.25s}
+.frame.party .bulb.b{animation-name:blinkC}
+@keyframes blinkC{0%{background:var(--green); box-shadow:0 0 10px 3px var(--green)}50%{background:var(--blue); box-shadow:0 0 10px 3px var(--blue)}}
+.reels{display:grid; grid-template-columns:1fr 1fr 1.35fr; gap:10px; position:relative}
+.reel-col{min-width:0}
+.reel-label{
+  text-align:center; color:#fff; font-family:var(--display); font-weight:800; font-size:12px; letter-spacing:.12em;
+  text-transform:uppercase; margin-bottom:6px;
+}
+.reel{background:#fff; border:3px solid #000; border-radius:16px; overflow:hidden; position:relative; box-shadow:inset 0 0 0 3px #fff}
+.reel .view{height:var(--rh); overflow:hidden; position:relative}
+.reel .view::before,.reel .view::after{
+  content:""; position:absolute; left:0; right:0; height:22%; z-index:2; pointer-events:none;
+}
+.reel .view::before{top:0; background:linear-gradient(rgba(0,0,0,.28),transparent)}
+.reel .view::after{bottom:0; background:linear-gradient(transparent,rgba(0,0,0,.28))}
+.strip{will-change:transform}
+.reel.spinning .strip{filter:blur(1.6px)}
+.reel.land .view{animation:land .35s ease-out}
+@keyframes land{0%{transform:translateY(-7px)}55%{transform:translateY(4px)}100%{transform:translateY(0)}}
+.ri{
+  height:var(--rh); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+  padding:4px 6px; line-height:1.05; overflow:hidden;
+}
+.ri b{font-family:var(--display); font-weight:800; font-size:clamp(20px,4.6vw,34px); letter-spacing:-.01em}
+.ri small{font-size:clamp(11px,2.6vw,14px); opacity:.7; margin-top:4px; font-weight:500}
+.ri.verb b{font-size:clamp(17px,4.2vw,30px); word-break:break-word}
+.ri.pron .g{font-size:.8em; margin-left:2px}
+.ri.tense{gap:2px}
+.ri.tense .ic{font-size:clamp(18px,4vw,26px)}
+.ri.tense b{font-size:clamp(17px,4vw,26px)}
+.ri.t-present{background:var(--pink)} .ri.t-past{background:var(--blue)} .ri.t-future{background:var(--green)}
+.ri.blank b{opacity:.25}
+.lock{position:absolute; top:4px; right:6px; font-size:13px; z-index:3}
+.payline{position:absolute; left:6px; right:6px; height:0; border-top:3px dashed rgba(254,152,192,.9); pointer-events:none; display:none}
+
+.panel{background:#fff; border:3px solid #000; border-radius:18px; padding:14px; margin-top:14px; box-shadow:4px 4px 0 #000}
+.sentence{
+  font-size:clamp(19px,4.4vw,25px); font-weight:600; text-align:center; min-height:34px; line-height:1.35;
+}
+.sentence .blank-slot{display:inline-block; min-width:70px; border-bottom:4px solid #000; margin:0 4px; color:transparent}
+.sentence .hint-line{display:block; font-size:14px; font-weight:400; opacity:.65; margin-top:4px}
+.sentence.idle{opacity:.6; font-weight:500; font-size:17px}
+.answer{display:flex; gap:10px; margin-top:12px}
+.answer input{
+  flex:1; min-width:0; font-family:var(--display); font-weight:700; font-size:22px; padding:10px 14px;
+  border:3px solid #000; border-radius:14px; background:var(--cream); outline:none;
+}
+.answer input:focus{background:#fff; box-shadow:0 0 0 4px var(--blue)}
+.answer input:disabled{opacity:.6}
+.answer input.nudge{animation:shake .35s}
+.tools{display:flex; gap:10px; margin-top:12px; flex-wrap:wrap}
+.hintbox{
+  margin-top:12px; background:#FFF9D6; border:3px dashed #000; border-radius:14px; padding:10px 12px; font-size:15px; line-height:1.45;
+}
+.hintbox .rule{font-family:var(--display); font-weight:800; font-size:17px; margin:2px 0}
+.hintbox .note{opacity:.85}
+
+.kbd{margin-top:12px; background:#000; border-radius:16px; padding:8px; display:flex; flex-direction:column; gap:6px; user-select:none; -webkit-user-select:none}
+.kbd-row{display:flex; gap:5px; justify-content:center}
+.key{
+  flex:1 1 0; max-width:48px; min-width:0; height:46px; border:2px solid #000; border-radius:9px; background:#fff;
+  font-family:var(--body); font-weight:600; font-size:19px; cursor:pointer; box-shadow:0 3px 0 #777; padding:0;
+  touch-action:manipulation;
+}
+.key:active,.key.down{transform:translateY(2px); box-shadow:0 1px 0 #777; background:var(--pink)}
+.key.wide{max-width:76px; flex-grow:1.5; font-size:16px; background:var(--gold)}
+.key.space{max-width:none; flex-grow:6; font-size:14px; background:var(--blue)}
+
+.feedback{margin-top:14px; min-height:20px}
+.fb{border:3px solid #000; border-radius:16px; padding:12px 14px; box-shadow:4px 4px 0 #000; font-size:17px; line-height:1.45}
+.fb.ok{background:var(--green)}
+.fb.bad{background:#fff; border-color:#000; box-shadow:4px 4px 0 var(--red); outline:3px solid var(--red); outline-offset:-8px}
+.fb.info{background:#fff}
+.fb .big-form{font-family:var(--display); font-weight:800; font-size:26px}
+.fb .typed{text-decoration:line-through; text-decoration-color:var(--red); text-decoration-thickness:3px}
+.fb .row{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; align-items:center}
+.fb .nudge-text{font-size:14px; opacity:.8}
+.fb .tag-bad{display:inline-block; background:var(--red); color:#fff; border:2px solid #000; border-radius:8px; padding:0 8px; font-family:var(--display); font-weight:800}
+
+.tray{
+  margin:16px -16px 0; height:44px; background:#000; border-radius:0 0 19px 19px; position:relative; display:flex; align-items:center; justify-content:center;
+}
+.tray-mouth{width:56%; height:18px; background:#333; border-radius:0 0 30px 30px; border-top:4px solid var(--gold)}
+
+/* ---------- lever ---------- */
+.lever{
+  position:relative; width:64px; height:calc(var(--L) * 2 + 60px); margin-top:110px; flex:none; cursor:grab; touch-action:none;
+  outline:none;
+}
+.lever-base{
+  position:absolute; left:-6px; top:50%; width:44px; height:58px; transform:translateY(-50%);
+  background:#000; border:4px solid #000; border-radius:0 16px 16px 0;
+}
+.lever-base::after{content:""; position:absolute; left:10px; top:50%; width:22px; height:22px; border-radius:50%; background:#666; transform:translateY(-50%); border:3px solid #000}
+.lever-rod{
+  position:absolute; left:23px; bottom:50%; width:12px; height:var(--L); background:#d9d9d9; border:3px solid #000; border-radius:8px;
+  transform-origin:50% 100%;
+}
+.lever-ball{
+  position:absolute; left:4px; top:calc(50% - var(--L) - 25px); width:50px; height:50px; border-radius:50%;
+  background:radial-gradient(circle at 34% 30%,#fff 0 13%,var(--red) 15%); border:4px solid #000; box-shadow:3px 3px 0 #000;
+}
+.lever.anim .lever-rod,.lever.anim .lever-ball{transition:transform .22s cubic-bezier(.4,0,.6,1)}
+.lever-tip{
+  position:absolute; top:-30px; left:50%; transform:translateX(-50%) rotate(6deg); white-space:nowrap;
+  font-family:var(--display); font-weight:800; font-size:13px; background:var(--green); border:3px solid #000; border-radius:9px; padding:2px 7px;
+  box-shadow:2px 2px 0 #000; animation:wiggle 1.4s infinite;
+}
+.lever.busy .lever-tip{visibility:hidden}
+.lever.busy{cursor:default}
+@keyframes wiggle{0%,100%{transform:translateX(-50%) rotate(6deg)}50%{transform:translateX(-50%) rotate(-6deg) translateY(-3px)}}
+
+/* ---------- FX ---------- */
+#fx{position:fixed; inset:0; pointer-events:none; z-index:80; overflow:hidden}
+.coin{
+  position:fixed; width:26px; height:26px; border-radius:50%; background:var(--gold); border:3px solid #000;
+  display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; font-family:var(--display);
+  animation:coinFall 1.1s cubic-bezier(.3,.1,.7,1) forwards;
+}
+@keyframes coinFall{
+  0%{transform:translate(0,-10px) rotate(0) scale(.6); opacity:0}
+  15%{opacity:1; transform:translate(calc(var(--dx)*.3),-30px) rotate(90deg) scale(1)}
+  100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot)); opacity:0}
+}
+.plus{
+  position:fixed; font-family:var(--display); font-weight:800; font-size:34px; color:#000; background:var(--green);
+  border:3px solid #000; border-radius:14px; padding:2px 12px; box-shadow:3px 3px 0 #000;
+  animation:plusUp 1.1s ease-out forwards; transform:translate(-50%,-50%);
+}
+.plus.minus{background:var(--gold); font-size:22px}
+@keyframes plusUp{0%{opacity:0; transform:translate(-50%,-20%) scale(.5)}20%{opacity:1; transform:translate(-50%,-60%) scale(1.15)}100%{opacity:0; transform:translate(-50%,-180%) scale(1)}}
+.confetti{position:fixed; top:-20px; width:10px; height:16px; border:2px solid #000; animation:confFall linear forwards}
+@keyframes confFall{to{transform:translate(var(--dx),110vh) rotate(var(--rot))}}
+.jackpot{
+  position:fixed; left:50%; top:42%; transform:translate(-50%,-50%); z-index:90; text-align:center; pointer-events:none;
+  animation:jpIn 2.4s ease-out forwards;
+}
+.jackpot .jp{
+  font-family:var(--display); font-weight:800; font-size:clamp(52px,14vw,120px); line-height:.9; letter-spacing:-.02em;
+  background:#000; color:var(--gold); border:5px solid #000; border-radius:26px; padding:10px 26px; box-shadow:8px 8px 0 var(--pink);
+  animation:jpFlash .25s infinite steps(1);
+}
+.jackpot .jp-sub{display:inline-block; margin-top:14px; font-family:var(--display); font-weight:800; font-size:30px; background:var(--green); border:4px solid #000; border-radius:16px; padding:4px 16px; box-shadow:5px 5px 0 #000}
+@keyframes jpFlash{0%{color:var(--gold)}25%{color:var(--pink)}50%{color:var(--green)}75%{color:var(--blue)}}
+@keyframes jpIn{0%{transform:translate(-50%,-50%) scale(.2) rotate(-12deg); opacity:0}15%{transform:translate(-50%,-50%) scale(1.1) rotate(3deg); opacity:1}25%{transform:translate(-50%,-50%) scale(1) rotate(-2deg)}85%{opacity:1}100%{opacity:0; transform:translate(-50%,-50%) scale(1.05)}}
+
+/* ---------- modal ---------- */
+.modal{position:fixed; inset:0; z-index:100; background:rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; padding:16px}
+.modal .card{width:100%; max-width:480px; max-height:90vh; overflow:auto; position:relative; animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.85); opacity:0}}
+.close-x{position:absolute; top:12px; right:12px; width:40px; height:40px; padding:0; border-radius:12px}
+.verb-head h3{margin:0; font-size:32px; padding-right:48px}
+.verb-head p{margin:2px 0 14px; opacity:.75}
+.tabs{display:flex; gap:8px; margin-bottom:14px}
+.tab{flex:1; font-family:var(--display); font-weight:800; font-size:15px; cursor:pointer; border:3px solid #000; border-radius:12px; padding:8px 4px; background:#fff}
+.tab[aria-selected="true"].t-present{background:var(--pink)}
+.tab[aria-selected="true"].t-past{background:var(--blue)}
+.tab[aria-selected="true"].t-future{background:var(--green)}
+.tab[aria-selected="true"]{box-shadow:inset 0 -4px 0 #000}
+.ctable{width:100%; border-collapse:separate; border-spacing:0; border:3px solid #000; border-radius:14px; overflow:hidden; font-size:19px}
+.ctable td{padding:9px 12px; border-bottom:2px solid #000}
+.ctable tr:last-child td{border-bottom:0}
+.ctable td:first-child{width:42%; font-weight:500; background:var(--cream); border-right:2px solid #000}
+.ctable td:last-child{font-family:var(--display); font-weight:700}
+.ctable tr.cur td{background:#FFF9D6}
+.ctable tr.cur td:first-child{background:var(--gold)}
+.card-note{font-size:14px; margin-top:12px; line-height:1.45; background:var(--cream); border:2px dashed #000; border-radius:12px; padding:8px 10px}
+
+/* ---------- end screen ---------- */
+.end-title{text-align:center; font-size:clamp(38px,9vw,64px); margin:0 0 6px; line-height:1}
+.end-sub{text-align:center; margin:0 0 22px; font-size:17px}
+.stats{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:18px}
+.stat{text-align:center; padding:14px 8px}
+.stat .n{font-family:var(--display); font-weight:800; font-size:clamp(30px,7vw,44px); line-height:1}
+.stat .l{font-size:13px; text-transform:uppercase; letter-spacing:.08em; margin-top:6px}
+.stat.s1{background:var(--gold)} .stat.s2{background:var(--pink)} .stat.s3{background:var(--blue)}
+.newbest{display:inline-block; margin-top:6px; font-size:12px; font-weight:800; background:#000; color:var(--green); border-radius:6px; padding:2px 6px}
+.tense-acc{display:flex; flex-direction:column; gap:10px}
+.ta-row{display:grid; grid-template-columns:110px 1fr 90px; gap:10px; align-items:center}
+.ta-chip{font-family:var(--display); font-weight:800; border:3px solid #000; border-radius:10px; padding:4px 8px; text-align:center; font-size:14px}
+.ta-chip.t-present{background:var(--pink)} .ta-chip.t-past{background:var(--blue)} .ta-chip.t-future{background:var(--green)}
+.bar{height:20px; border:3px solid #000; border-radius:999px; overflow:hidden; background:#fff}
+.bar i{display:block; height:100%; background:var(--green); border-right:3px solid #000; width:0; transition:width .8s ease-out}
+.bar i.zero{border-right:0}
+.ta-val{font-family:var(--display); font-weight:700; text-align:right}
+.mistakes{list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:10px}
+.mistakes li{border:3px solid #000; border-radius:14px; padding:10px 12px; display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; background:#fff}
+.mistakes .q{font-size:15px; flex-basis:100%}
+.mistakes .chip{font-family:var(--display); font-weight:800; font-size:12px; border:2px solid #000; border-radius:8px; padding:1px 7px; margin-right:4px}
+.mistakes .wrong{font-family:var(--display); font-weight:700; font-size:19px; text-decoration:line-through; text-decoration-color:var(--red); text-decoration-thickness:3px}
+.mistakes .right{font-family:var(--display); font-weight:800; font-size:19px}
+.mistakes .arrow{font-weight:800}
+.sec-h{font-size:22px; margin:0 0 12px}
+.end-btns{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-top:24px}
+
+/* ---------- responsive ---------- */
+@media (max-width:700px){
+  .opts{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:560px){
+  :root{--rh:80px; --L:58px; --sh:5px}
+  main{padding:62px 10px 30px}
+  .back{top:8px; left:8px; font-size:12px; padding:5px 11px}
+  .cabinet{padding:12px 10px 0; border-radius:24px 24px 20px 20px; box-shadow:5px 5px 0 #000}
+  .marquee{margin-top:-30px; padding:5px 12px}
+  .hud{margin-bottom:28px; gap:7px}
+  .frame{padding:24px 9px 18px; border-radius:18px}
+  .reels{gap:6px; grid-template-columns:1fr .95fr 1.45fr}
+  .reel{border-radius:12px}
+  .reel-label{font-size:10px; letter-spacing:.06em}
+  .lever{width:44px; margin-top:96px}
+  .lever-base{width:32px; height:46px; left:-4px}
+  .lever-base::after{left:6px; width:16px; height:16px}
+  .lever-rod{left:15px; width:10px}
+  .lever-ball{left:1px; width:38px; height:38px; top:calc(50% - var(--L) - 19px)}
+  .lever-tip{font-size:11px; top:-26px}
+  .tray{margin:14px -10px 0; height:36px}
+  .answer input{font-size:20px; padding:9px 11px}
+  .btn{font-size:16px}
+  .key{height:42px; font-size:17px; border-radius:7px}
+  .kbd{padding:6px 4px; gap:5px}
+  .kbd-row{gap:3px}
+  .pill{font-size:15px; padding:5px 11px}
+  .pill.mode{font-size:12px}
+  .stats{gap:8px}
+  .stat{padding:12px 4px}
+  .stat .l{font-size:11px; letter-spacing:.03em}
+  .ta-row{grid-template-columns:84px 1fr 74px; gap:8px}
+  .card{padding:16px; border-radius:18px}
+}
+@media (prefers-reduced-motion:reduce){
+  .bulb,.lever-tip,.jackpot .jp{animation:none!important}
+}
+</style>
+</head>
+<body>
+<a class="back" href="https://russian-gym.vercel.app/">← Check out Russian Gym</a>
+
+<main>
+  <!-- ================= START ================= -->
+  <section id="startScreen">
+    <header class="title-block">
+      <span class="tag">Russian Gym · A1 verbs</span>
+      <h1 class="logo">Conjugation<br><span>Slots 🎰</span></h1>
+      <p class="lead">Pull the lever, the reels pick a <b>tense</b>, a <b>pronoun</b> and a <b>verb</b>. You type the correct form.</p>
+    </header>
+
+    <div class="card picker">
+      <h2>1 · Pick your verbs</h2>
+      <div class="opts" id="groupOpts" role="group" aria-label="Verb group"></div>
+    </div>
+    <div class="card picker">
+      <h2>2 · Pick your tense</h2>
+      <div class="opts" id="tenseOpts" role="group" aria-label="Tense"></div>
+    </div>
+
+    <div class="start-row">
+      <button class="btn big green" id="startBtn">Let’s spin! 🎰</button>
+      <div class="best-line" id="bestLine"></div>
+    </div>
+    <p class="rules">10 spins per round · 3 hearts ❤️❤️❤️ · You start with 20 coins 🪙<br>
+      +10 per correct form · 3 in a row = <b>JACKPOT +50</b> · a hint costs 5 coins</p>
+  </section>
+
+  <!-- ================= GAME ================= -->
+  <section id="gameScreen" hidden>
+    <div class="hud">
+      <div class="pill mode" id="modePill"></div>
+      <div class="pill" id="spinPill">Spin 0/10</div>
+      <div class="pill hearts" id="heartsPill" aria-label="Hearts"></div>
+      <div class="pill" id="coinPill">🪙 <span id="coinVal">20</span></div>
+      <div class="pill" id="streakPill" title="3 in a row = JACKPOT">🔥 <span id="streakVal">0</span> <span class="jp-dots" id="jpDots"><i></i><i></i><i></i></span></div>
+    </div>
+
+    <div class="machine-wrap">
+      <div class="cabinet" id="cabinet" tabindex="-1">
+        <div class="marquee">CONJUGATION <b>SLOTS</b></div>
+        <div class="frame" id="frame">
+          <div class="reels">
+            <div class="reel-col">
+              <div class="reel-label">Tense</div>
+              <div class="reel" id="reelT"><div class="view"><div class="strip"></div></div></div>
+            </div>
+            <div class="reel-col">
+              <div class="reel-label">Pronoun</div>
+              <div class="reel" id="reelP"><div class="view"><div class="strip"></div></div></div>
+            </div>
+            <div class="reel-col">
+              <div class="reel-label">Verb</div>
+              <div class="reel" id="reelV"><div class="view"><div class="strip"></div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="sentence idle" id="sentence" aria-live="polite"></div>
+          <div class="hintbox" id="hintBox" hidden></div>
+          <form class="answer" id="answerForm" autocomplete="off">
+            <input id="answer" type="text" lang="ru" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+                   enterkeyhint="done" placeholder="Type the verb form…" aria-label="Your answer" disabled>
+            <button type="submit" class="btn green" id="checkBtn" disabled>Check</button>
+          </form>
+          <div class="tools">
+            <button type="button" class="btn small" id="hintBtn" disabled>💡 Hint (−5 🪙)</button>
+            <button type="button" class="btn small" id="kbdBtn" aria-pressed="false">⌨️ Russian keyboard</button>
+          </div>
+          <div class="kbd" id="kbd" hidden aria-label="On-screen Russian keyboard"></div>
+          <div class="feedback" id="feedback" aria-live="polite"></div>
+        </div>
+
+        <div class="tray"><div class="tray-mouth" id="trayMouth"></div></div>
+      </div>
+
+      <div class="lever" id="lever" role="button" tabindex="0" aria-label="Pull the lever to spin">
+        <div class="lever-tip">PULL!</div>
+        <div class="lever-base"></div>
+        <div class="lever-rod" id="rod"></div>
+        <div class="lever-ball" id="ball"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= END ================= -->
+  <section id="endScreen" hidden>
+    <h2 class="end-title" id="endTitle">Round complete!</h2>
+    <p class="end-sub" id="endSub"></p>
+    <div class="stats">
+      <div class="card stat s1"><div class="n" id="stScore">0</div><div class="l">Score 🪙</div><div id="stNew"></div></div>
+      <div class="card stat s2"><div class="n" id="stStreak">0</div><div class="l">Best streak 🔥</div></div>
+      <div class="card stat s3"><div class="n" id="stAcc">0%</div><div class="l">Accuracy 🎯</div></div>
+    </div>
+    <div class="card" style="margin-bottom:18px">
+      <h3 class="sec-h">Accuracy per tense</h3>
+      <div class="tense-acc" id="tenseAcc"></div>
+    </div>
+    <div class="card">
+      <h3 class="sec-h">Review your mistakes</h3>
+      <ul class="mistakes" id="mistakeList"></ul>
+    </div>
+    <div class="end-btns">
+      <button class="btn big green" id="againBtn">Play again 🔁</button>
+      <button class="btn big" id="modeBtn">Change mode</button>
+    </div>
+  </section>
+</main>
+
+<!-- conjugation card -->
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="card">
+    <button class="btn close-x" id="closeModal" aria-label="Close">✕</button>
+    <div class="verb-head"><h3 id="mTitle"></h3><p id="mSub"></p></div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div id="mBody"></div>
+  </div>
+</div>
+<div id="fx" aria-hidden="true"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* =====================================================================
+   DATA
+   Forms are written as "stem|ending" so the ending can be highlighted.
+   ===================================================================== */
+const TENSES = {
+  present:{label:'Present', icon:'▶️', time:'Сейчас'},
+  past:   {label:'Past',    icon:'⏪', time:'Вчера'},
+  future: {label:'Future',  icon:'⏩', time:'Завтра'}
+};
+const TENSE_KEYS = ['present','past','future'];
+
+// i = row in the present / future table (я, ты, он/она, мы, вы, они)
+const PRONOUNS = [
+  {ru:'я',   en:'I',         i:0, past:null},
+  {ru:'ты',  en:'you',       i:1, past:null},
+  {ru:'он',  en:'he',        i:2, past:'m'},
+  {ru:'она', en:'she',       i:2, past:'f'},
+  {ru:'мы',  en:'we',        i:3, past:'pl'},
+  {ru:'вы',  en:'you (pl.)', i:4, past:'pl'},
+  {ru:'они', en:'they',      i:5, past:'pl'}
+];
+const BYT = ['буду','будешь','будет','будем','будете','будут'];
+const PAST_IDX = {m:0, f:1, pl:2};
+
+function stemOf(inf){ return inf.slice(0,-2); }   // remove -ть
+function regPast(inf){ const s = stemOf(inf); return [s+'|л', s+'|ла', s+'|ли']; }
+
+function first(inf, en, tail, times){
+  const s = stemOf(inf);
+  return {inf, en, group:'first', tail, times:times||{},
+    pres:['ю','ешь','ет','ем','ете','ют'].map(e => s+'|'+e),
+    past:regPast(inf)};
+}
+function second(inf, en, pres, tail, times, note){
+  return {inf, en, group:'second', tail, times:times||{}, note,
+    pres:pres.split(' '), past:regPast(inf)};
+}
+function tricky(inf, en, pres, past, tail, times, note, pastNote, noFuture){
+  return {inf, en, group:'tricky', tail, times:times||{}, note, pastNote, noFuture:noFuture||null,
+    pres:pres.split(' '), past:past.split(' ')};
+}
+
+const VERBS = [
+  /* ---- 1st conjugation ---- */
+  first('делать',   'to do / make',     'домашнее задание'),
+  first('читать',   'to read',          'книгу'),
+  first('знать',    'to know',          'ответ'),
+  first('работать', 'to work',          'дома'),
+  first('понимать', 'to understand',    'учителя'),
+  first('слушать',  'to listen',        'музыку'),
+  first('гулять',   'to walk / stroll', 'в парке'),
+  first('играть',   'to play',          'в теннис'),
+  first('думать',   'to think',         'о работе'),
+  first('отдыхать', 'to rest / relax',  'дома'),
+
+  /* ---- 2nd conjugation ---- */
+  second('говорить', 'to speak',      'говор|ю говор|ишь говор|ит говор|им говор|ите говор|ят', 'по-русски'),
+  second('смотреть', 'to watch',      'смотр|ю смотр|ишь смотр|ит смотр|им смотр|ите смотр|ят', 'фильм', null,
+         'Drop -еть and add the endings: смотр|еть → смотр|ю, смотр|ишь.'),
+  second('звонить',  'to call',       'звон|ю звон|ишь звон|ит звон|им звон|ите звон|ят', 'маме'),
+  second('учить',    'to learn',      'уч|у уч|ишь уч|ит уч|им уч|ите уч|ат', 'новые слова', null,
+         'After ч write -у and -ат: я учу, они учат.'),
+  second('любить',   'to love',       'любл|ю люб|ишь люб|ит люб|им люб|ите люб|ят', 'кофе',
+         {past:'Раньше', future:'Всегда'},
+         'Watch out: only я gets an extra л — я люблю, but ты любишь.'),
+  second('готовить', 'to cook',       'готовл|ю готов|ишь готов|ит готов|им готов|ите готов|ят', 'ужин', null,
+         'Watch out: only я gets an extra л — я готовлю, but ты готовишь.'),
+  second('спать',    'to sleep',      'спл|ю сп|ишь сп|ит сп|им сп|ите сп|ят', 'долго',
+         {present:'Каждый день'},
+         'спать ends in -ать but is 2nd conjugation! Only я gets an extra л — я сплю, ты спишь.'),
+
+  /* ---- tricky verbs ---- */
+  tricky('жить', 'to live',
+    'жив|у жив|ёшь жив|ёт жив|ём жив|ёте жив|ут', 'жи|л жи|ла жи|ли', 'в Москве',
+    {past:'Раньше', future:'Скоро'},
+    'New stem жив-, endings -у, -ёшь, -ёт, -ём, -ёте, -ут.'),
+  tricky('пить', 'to drink',
+    'пь|ю пь|ёшь пь|ёт пь|ём пь|ёте пь|ют', 'пи|л пи|ла пи|ли', 'чай', null,
+    'New stem пь-, endings -ю, -ёшь, -ёт, -ём, -ёте, -ют.'),
+  tricky('есть', 'to eat',
+    'е|м е|шь е|ст ед|им ед|ите ед|ят', 'е|л е|ла е|ли', 'суп', null,
+    'Fully irregular: я ем, ты ешь, он ест — мы едим, вы едите, они едят.',
+    'есть → ел, ела, ели.'),
+  tricky('хотеть', 'to want',
+    'хоч|у хоч|ешь хоч|ет хот|им хот|ите хот|ят', 'хоте|л хоте|ла хоте|ли', 'чай', null,
+    'Singular uses хоч- (хочу, хочешь, хочет), plural uses хот- (хотим, хотите, хотят).',
+    null, 'захочу'),
+  tricky('мочь', 'can / to be able',
+    'мог|у мож|ешь мож|ет мож|ем мож|ете мог|ут', 'мог| мог|ла мог|ли', 'плавать',
+    {past:'Раньше'},
+    'я and они use мог- (могу, могут); the others use мож- (можешь, может, можем, можете).',
+    'мочь → мог (no -л!), могла, могли.', 'смогу'),
+  tricky('писать', 'to write',
+    'пиш|у пиш|ешь пиш|ет пиш|ем пиш|ете пиш|ут', 'писа|л писа|ла писа|ли', 'письмо', null,
+    'с changes to ш in every form: пиш- + -у, -ешь, -ет, -ем, -ете, -ут.'),
+  tricky('идти', 'to go (on foot)',
+    'ид|у ид|ёшь ид|ёт ид|ём ид|ёте ид|ут', 'шё|л ш|ла ш|ли', 'в магазин', null,
+    'Stem ид-, endings -у, -ёшь, -ёт, -ём, -ёте, -ут.',
+    'идти has a brand-new past stem: шёл, шла, шли.', 'пойду'),
+  tricky('ехать', 'to go (by transport)',
+    'ед|у ед|ешь ед|ет ед|ем ед|ете ед|ут', 'еха|л еха|ла еха|ли', 'домой', null,
+    'Stem ед-, endings -у, -ешь, -ет, -ем, -ете, -ут.',
+    null, 'поеду'),
+  tricky('танцевать', 'to dance',
+    'танцу|ю танцу|ешь танцу|ет танцу|ем танцу|ете танцу|ют', 'танцева|л танцева|ла танцева|ли', 'в клубе', null,
+    '-ева- changes to -у-: танцу- + -ю, -ешь, -ет, -ем, -ете, -ют.')
+];
+
+const GROUPS = {
+  first: {label:'1st conjugation', sub:'-ать / -ять verbs', ic:'1️⃣'},
+  second:{label:'2nd conjugation', sub:'-ить / -еть verbs', ic:'2️⃣'},
+  tricky:{label:'Tricky verbs',    sub:'irregular / stem change', ic:'🌀'},
+  all:   {label:'All verbs',       sub:'everything mixed', ic:'🎲'}
+};
+const TENSE_PICKS = {
+  present:{label:'Present', sub:'говорю, читаю', ic:'▶️'},
+  past:   {label:'Past',    sub:'читал, читала', ic:'⏪'},
+  future: {label:'Future',  sub:'буду читать',   ic:'⏩'},
+  mix:    {label:'Mix all tenses', sub:'past + present + future', ic:'🔀'}
+};
+const PRESENT_RULE = {
+  first: 'я → -ю, ты → -ешь, он/она → -ет, мы → -ем, вы → -ете, они → -ют',
+  second:'я → -ю / -у, ты → -ишь, он/она → -ит, мы → -им, вы → -ите, они → -ят / -ат'
+};
+const ROUND = 10, START_COINS = 20, HINT_COST = 5;
+
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rand = n => Math.floor(Math.random()*n);
+const pickR = a => a[rand(a.length)];
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=rand(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+};
+
+const plainForm = f => f.replace('|','');
+function htmlForm(f){
+  const [s,e] = f.split('|');
+  return esc(s) + (e ? '<span class="end">'+esc(e)+'</span>' : '');
+}
+function futurePlain(v,i){ return BYT[i]+' '+v.inf; }
+function futureHtml(v,i){ return '<span class="end">'+BYT[i]+'</span> '+esc(v.inf); }
+function pastForm(v,key){ return key==='n' ? v.past[1].replace(/ла$/,'ло') : v.past[PAST_IDX[key]]; }
+
+/** Correct answer for a spin: {plain, html} */
+function answerFor(c){
+  if(c.tense==='present'){ const f = c.verb.pres[c.pron.i]; return {plain:plainForm(f), html:htmlForm(f)}; }
+  if(c.tense==='past'){ const f = c.verb.past[PAST_IDX[c.pron.past || c.gender]]; return {plain:plainForm(f), html:htmlForm(f)}; }
+  return {plain:futurePlain(c.verb,c.pron.i), html:futureHtml(c.verb,c.pron.i)};
+}
+
+/** Normalise: case, spaces, ё = е, stress marks removed */
+function norm(s){
+  return String(s).normalize('NFD').replace(/[̀́]/g,'').normalize('NFC')
+    .toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim();
+}
+function isCorrect(raw, c){
+  let a = norm(raw);
+  const p = norm(c.pron.ru)+' ';
+  if(a.startsWith(p)) a = a.slice(p.length);     // accept "мы говорим" too
+  return a === norm(answerFor(c).plain);
+}
+
+function genderIcon(g){ return g==='m' ? '👨' : g==='f' ? '👩' : ''; }
+function pronLabel(c){ return c.pron.ru + (c.gender ? ' '+genderIcon(c.gender) : ''); }
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
+const S = {
+  group: store.get('conjSlots:group') || 'first',
+  tense: store.get('conjSlots:tense') || 'present',
+  screen:'start', phase:'idle',
+  spinNo:0, hearts:3, coins:START_COINS, streak:0, bestStreak:0, correct:0, answered:0,
+  per:null, mistakes:[], cur:null, hintBought:false,
+  verbDeck:[], tenseDeck:[], lastVerb:null, lastPron:null
+};
+if(!GROUPS[S.group]) S.group='first';
+if(!TENSE_PICKS[S.tense]) S.tense='present';
+
+const bestKey = () => 'conjSlots:best:'+S.group+':'+S.tense;
+const getBest = () => { const v = parseInt(store.get(bestKey()),10); return isNaN(v) ? null : v; };
+const pool = () => S.group==='all' ? VERBS : VERBS.filter(v => v.group===S.group);
+
+/* =====================================================================
+   START SCREEN
+   ===================================================================== */
+function renderOpts(){
+  $('groupOpts').innerHTML = Object.entries(GROUPS).map(([k,g]) =>
+    `<button type="button" class="opt" data-v="${k}" aria-pressed="${S.group===k}">
+       <span class="o-ic">${g.ic}</span><span class="o-title">${g.label}</span><span class="o-sub">${g.sub}</span></button>`).join('');
+  $('tenseOpts').innerHTML = Object.entries(TENSE_PICKS).map(([k,t]) =>
+    `<button type="button" class="opt" data-v="${k}" aria-pressed="${S.tense===k}">
+       <span class="o-ic">${t.ic}</span><span class="o-title">${t.label}</span><span class="o-sub">${t.sub}</span></button>`).join('');
+  const b = getBest();
+  $('bestLine').textContent = b===null ? '🏆 No best score in this mode yet' : '🏆 Best in this mode: '+b+' 🪙';
+}
+$('groupOpts').addEventListener('click', e => { const o=e.target.closest('.opt'); if(!o) return; S.group=o.dataset.v; store.set('conjSlots:group',S.group); renderOpts(); });
+$('tenseOpts').addEventListener('click', e => { const o=e.target.closest('.opt'); if(!o) return; S.tense=o.dataset.v; store.set('conjSlots:tense',S.tense); renderOpts(); });
+$('startBtn').addEventListener('click', startRound);
+
+function show(screen){
+  S.screen = screen;
+  $('startScreen').hidden = screen!=='start';
+  $('gameScreen').hidden  = screen!=='game';
+  $('endScreen').hidden   = screen!=='end';
+  window.scrollTo({top:0, behavior: reduced ? 'auto' : 'smooth'});
+}
+
+/* =====================================================================
+   REELS
+   ===================================================================== */
+const reelT = $('reelT'), reelP = $('reelP'), reelV = $('reelV');
+
+function tenseItem(t){ const T=TENSES[t]; return `<div class="ri tense t-${t}"><span class="ic">${T.icon}</span><b>${T.label}</b></div>`; }
+function pronItem(p,g){ return `<div class="ri pron"><b>${esc(p.ru)}${g?'<span class="g">'+genderIcon(g)+'</span>':''}</b><small>${esc(p.en)}${g? (g==='m'?' (male)':' (female)') :''}</small></div>`; }
+function verbItem(v){ return `<div class="ri verb"><b>${esc(v.inf)}</b><small>${esc(v.en)}</small></div>`; }
+function blankItem(){ return `<div class="ri blank"><b>?</b></div>`; }
+
+function setReel(reel, html, locked){
+  reel.querySelector('.strip').innerHTML = html;
+  reel.querySelector('.strip').style.transform = 'translateY(0)';
+  const old = reel.querySelector('.lock'); if(old) old.remove();
+  if(locked) reel.insertAdjacentHTML('beforeend','<span class="lock" title="Locked: one tense mode">🔒</span>');
+}
+
+function spinReel(reel, fillerFn, finalHtml, count, dur){
+  return new Promise(resolve => {
+    const strip = reel.querySelector('.strip');
+    const view  = reel.querySelector('.view');
+    const current = strip.lastElementChild ? strip.lastElementChild.outerHTML : blankItem();
+    let html = current;
+    for(let i=0;i<count;i++) html += fillerFn();
+    html += finalHtml;
+    strip.style.transition = 'none';
+    strip.style.transform = 'translateY(0)';
+    strip.innerHTML = html;
+    const h = view.clientHeight;
+    const steps = count + 1;
+    void strip.offsetHeight;   // reflow so the transition starts from 0
+    strip.style.transition = `transform ${dur}ms cubic-bezier(.12,.68,.2,1)`;
+    strip.style.transform = `translateY(${-steps*h}px)`;
+    reel.classList.add('spinning');
+    setTimeout(() => reel.classList.remove('spinning'), dur*0.5);
+    setTimeout(() => {
+      strip.style.transition = 'none';
+      strip.innerHTML = finalHtml;
+      strip.style.transform = 'translateY(0)';
+      reel.classList.remove('land'); void reel.offsetWidth; reel.classList.add('land');
+      resolve();
+    }, dur + 30);
+  });
+}
+
+/* =====================================================================
+   LIGHTS
+   ===================================================================== */
+function buildBulbs(){
+  const frame = $('frame');
+  frame.querySelectorAll('.bulb').forEach(b => b.remove());
+  const small = window.innerWidth < 560;
+  const n = small ? 9 : 13, side = small ? 0 : 3;
+  let k = 0, html = '';
+  const add = (x,y) => { html += `<span class="bulb ${k++%2?'b':''}" style="left:${x}%;top:${y}"></span>`; };
+  for(let i=0;i<n;i++) add(4+i*(92/(n-1)), '11px');
+  for(let i=1;i<=side;i++) add(98.6, (i*25)+'%');
+  for(let i=n-1;i>=0;i--) add(4+i*(92/(n-1)), 'calc(100% - 11px)');
+  for(let i=side;i>=1;i--) add(1.4, (i*25)+'%');
+  frame.insertAdjacentHTML('afterbegin', html);
+}
+
+/* =====================================================================
+   LEVER (click, tap, or drag down)
+   ===================================================================== */
+const lever = $('lever'), rod = $('rod'), ball = $('ball');
+function setLever(p){
+  const L = rod.offsetHeight;
+  rod.style.transform  = `scaleY(${1-2*p})`;
+  ball.style.transform = `translateY(${2*L*p}px) scale(${1+0.18*Math.sin(Math.PI*p)})`;
+}
+function animateLever(){
+  lever.classList.add('anim'); setLever(1);
+  setTimeout(() => { setLever(0); setTimeout(() => lever.classList.remove('anim'), 240); }, 260);
+}
+let drag = null;
+lever.addEventListener('pointerdown', e => {
+  if(!canSpin()) return;
+  e.preventDefault();
+  drag = {y:e.clientY, p:0, max: rod.offsetHeight*2};
+  lever.classList.remove('anim');
+  try{ lever.setPointerCapture(e.pointerId); }catch(_){}
+});
+lever.addEventListener('pointermove', e => {
+  if(!drag) return;
+  drag.p = Math.max(0, Math.min(1, (e.clientY - drag.y) / drag.max));
+  setLever(drag.p);
+});
+function endDrag(e){
+  if(!drag) return;
+  const d = drag; drag = null;
+  if(e.type==='pointercancel'){ lever.classList.add('anim'); setLever(0); return; }
+  if(d.p > 0.45 || d.p < 0.06){        // a real pull, or a simple click/tap
+    lever.classList.add('anim'); setLever(1);
+    setTimeout(() => { setLever(0); setTimeout(()=>lever.classList.remove('anim'),240); }, 200);
+    spin(true);
+  } else { lever.classList.add('anim'); setLever(0); }
+}
+lever.addEventListener('pointerup', endDrag);
+lever.addEventListener('pointercancel', endDrag);
+lever.addEventListener('keydown', e => {
+  if(e.key==='Enter' || e.key===' '){ e.preventDefault(); e.stopPropagation(); spin(); }
+});
+
+/* =====================================================================
+   ROUND
+   ===================================================================== */
+function startRound(){
+  Object.assign(S, {
+    phase:'idle', spinNo:0, hearts:3, coins:START_COINS, streak:0, bestStreak:0, correct:0, answered:0,
+    mistakes:[], cur:null, hintBought:false, verbDeck:[], tenseDeck:[], lastVerb:null, lastPron:null,
+    per:{present:{c:0,n:0}, past:{c:0,n:0}, future:{c:0,n:0}}
+  });
+  $('modePill').textContent = GROUPS[S.group].label+' · '+TENSE_PICKS[S.tense].label;
+  const locked = S.tense!=='mix';
+  setReel(reelT, locked ? tenseItem(S.tense) : blankItem(), locked);
+  setReel(reelP, blankItem());
+  setReel(reelV, blankItem());
+  $('answer').value = '';
+  setInputEnabled(false);
+  $('hintBox').hidden = true;
+  $('sentence').className = 'sentence idle';
+  $('sentence').textContent = 'Pull the lever (or press Enter / Space) to spin!';
+  $('feedback').innerHTML = '';
+  updateHud();
+  show('game');
+  buildBulbs();
+  lever.classList.remove('busy');
+  setTimeout(() => $('cabinet').focus({preventScroll:true}), 50);
+}
+
+function roundOver(){ return S.answered >= ROUND || S.hearts <= 0; }
+function canSpin(){ return S.screen==='game' && (S.phase==='idle' || S.phase==='result'); }
+
+function nextTense(){
+  if(S.tense!=='mix') return S.tense;
+  if(!S.tenseDeck.length) S.tenseDeck = shuffle([...TENSE_KEYS, ...TENSE_KEYS]);
+  return S.tenseDeck.pop();
+}
+function nextVerb(tense){
+  const ok = v => !(tense==='future' && v.noFuture) && v!==S.lastVerb;
+  for(let t=0;t<2;t++){
+    if(!S.verbDeck.length) S.verbDeck = shuffle(pool().slice());
+    const i = S.verbDeck.findIndex(ok);
+    if(i >= 0) return S.verbDeck.splice(i,1)[0];
+    S.verbDeck = [];
+  }
+  return pickR(pool().filter(v => !(tense==='future' && v.noFuture)));
+}
+function nextPron(){
+  let p; do { p = pickR(PRONOUNS); } while(p===S.lastPron);
+  return p;
+}
+
+async function spin(fromLever){
+  if(!canSpin()) return;
+  if(S.phase==='result' && roundOver()){ showEnd(); return; }
+  S.phase = 'spinning';
+  lever.classList.add('busy');
+  if(!fromLever) animateLever();
+
+  const tense = nextTense();
+  const verb = nextVerb(tense);
+  const pron = nextPron();
+  const gender = (tense==='past' && !pron.past) ? pickR(['m','f']) : null;
+  S.cur = {tense, verb, pron, gender};
+  S.lastVerb = verb; S.lastPron = pron;
+  S.spinNo++; S.hintBought = false;
+
+  $('answer').value = '';
+  setInputEnabled(false);
+  $('hintBox').hidden = true;
+  $('feedback').innerHTML = '';
+  $('sentence').className = 'sentence idle';
+  $('sentence').textContent = 'Spinning…';
+  updateHud();
+
+  const k = reduced ? 0.25 : 1;
+  const plist = pool().filter(v => !(tense==='future' && v.noFuture));
+  const jobs = [];
+  if(S.tense==='mix') jobs.push(spinReel(reelT, () => tenseItem(pickR(TENSE_KEYS)), tenseItem(tense), 12, 1100*k));
+  jobs.push(spinReel(reelP, () => pronItem(pickR(PRONOUNS)), pronItem(pron, gender), 18, 1600*k));
+  jobs.push(spinReel(reelV, () => verbItem(pickR(plist)), verbItem(verb), 24, 2100*k));
+  await Promise.all(jobs);
+
+  renderSentence();
+  S.phase = 'answer';
+  setInputEnabled(true);
+  $('answer').focus({preventScroll:true});
+}
+
+function renderSentence(){
+  const c = S.cur, v = c.verb;
+  const time = (v.times && v.times[c.tense]) || TENSES[c.tense].time;
+  const tail = v.tail ? ' '+esc(v.tail) : '';
+  const who = c.gender ? ` <span title="${c.gender==='m'?'male':'female'} speaker">${genderIcon(c.gender)}</span>` : '';
+  $('sentence').className = 'sentence';
+  $('sentence').innerHTML = `${esc(time)} ${esc(c.pron.ru)}${who} <span class="blank-slot">___</span>${tail}.`
+    + `<span class="hint-line">${TENSES[c.tense].icon} ${TENSES[c.tense].label} · ${esc(pronLabel(c))} + ${esc(v.inf)}</span>`;
+}
+
+function setInputEnabled(on){
+  $('answer').disabled = !on;
+  $('checkBtn').disabled = !on;
+  $('hintBtn').disabled = !on;
+}
+
+/* ---------- hint ---------- */
+function hintHtml(c){
+  const v = c.verb;
+  if(c.tense==='present'){
+    if(v.group==='tricky')
+      return `<div><b>▶️ Present · tricky verb</b></div><div class="rule">${esc(v.note)}</div>`;
+    return `<div><b>▶️ Present · ${v.group==='first'?'1st':'2nd'} conjugation</b></div>
+      <div class="rule">${esc(PRESENT_RULE[v.group])}</div>
+      <div class="note">${v.note ? esc(v.note) : (v.group==='first'
+        ? 'Remove -ть and add the ending: чита|ть → чита|ю.'
+        : 'Remove -ить / -еть and add the ending: говор|ить → говор|ю.')}</div>`;
+  }
+  if(c.tense==='past'){
+    return `<div><b>⏪ Past</b></div>
+      <div class="rule">remove -ть, add -л (he) / -ла (she) / -ло (it) / -ли (plural)</div>
+      <div class="note">я / ты 👨 → -л · я / ты 👩 → -ла · мы / вы / они → -ли${v.pastNote ? '<br>⚠️ '+esc(v.pastNote) : ''}</div>`;
+  }
+  return `<div><b>⏩ Future</b></div>
+    <div class="rule">буду / будешь / будет / будем / будете / будут + infinitive</div>
+    <div class="note">Only быть changes; the verb stays in the infinitive: я буду читать. Type both words.</div>`;
+}
+$('hintBtn').addEventListener('click', () => {
+  if(S.phase!=='answer') return;
+  const box = $('hintBox');
+  if(!S.hintBought){
+    if(S.coins < HINT_COST){
+      box.hidden = false;
+      box.innerHTML = '🪙 Not enough coins for a hint (you need 5). Keep spinning to earn more!';
+      return;
+    }
+    S.coins -= HINT_COST; S.hintBought = true; updateHud();
+    popText('−5', $('coinPill'), true);
+  }
+  box.hidden = false;
+  box.innerHTML = hintHtml(S.cur);
+  $('answer').focus({preventScroll:true});
+});
+
+/* ---------- check ---------- */
+$('answerForm').addEventListener('submit', e => { e.preventDefault(); check(); });
+
+function check(){
+  if(S.phase!=='answer') return;
+  const inp = $('answer');
+  const raw = inp.value;
+  if(!norm(raw)){ nudge(inp); return; }
+  if(/[a-z]/i.test(raw)){
+    $('feedback').innerHTML = `<div class="fb info">🔤 That looks like Latin letters. Please type in Cyrillic — try the <b>⌨️ Russian keyboard</b> button.</div>`;
+    nudge(inp); return;
+  }
+  const c = S.cur, ans = answerFor(c), ok = isCorrect(raw, c);
+  S.answered++; S.per[c.tense].n++;
+  S.phase = 'result';
+  setInputEnabled(false);
+
+  let jackpot = false;
+  if(ok){
+    S.correct++; S.per[c.tense].c++; S.coins += 10; S.streak++;
+    S.bestStreak = Math.max(S.bestStreak, S.streak);
+    if(S.streak % 3 === 0){ jackpot = true; S.coins += 50; }
+    coinShower(jackpot ? 24 : 10);
+    popText('+10', $('trayMouth'));
+  } else {
+    S.hearts--; S.streak = 0;
+    S.mistakes.push({tense:c.tense, pron:pronLabel(c), verb:c.verb.inf, en:c.verb.en, typed:raw.trim(), html:ans.html});
+    const cab = $('cabinet'); cab.classList.remove('shake'); void cab.offsetWidth; cab.classList.add('shake');
+  }
+  updateHud();
+  if(jackpot) setTimeout(showJackpot, 250);
+
+  $('sentence').querySelector('.blank-slot').outerHTML =
+    `<span class="${ok?'ok':''}" style="border-bottom:4px solid ${ok?'var(--green)':'var(--red)'}">${ans.html}</span>`;
+
+  const over = roundOver();
+  const nextTxt = over
+    ? `<button type="button" class="btn pink" id="resultsBtn">See results →</button>`
+    : `<span class="nudge-text">Pull the lever (or press Enter) for spin ${S.spinNo+1}/${ROUND}</span>`;
+  const tableBtn = `<button type="button" class="btn small" id="tableBtn">📖 See full table</button>`;
+  const outMsg = S.hearts<=0 ? '<div style="margin-top:6px"><b>💔 Out of hearts!</b> The round is over.</div>' : '';
+  $('feedback').innerHTML = ok
+    ? `<div class="fb ok">✅ <b>Correct!</b> <span class="big-form">${ans.html}</span>${jackpot?' <b>🎰 JACKPOT +50!</b>':''}
+         <div class="row">${tableBtn}${nextTxt}</div></div>`
+    : `<div class="fb bad"><span class="tag-bad">✗ Not quite</span> You typed: <span class="typed">${esc(raw.trim())}</span><br>
+         Correct: <span class="big-form">${ans.html}</span>
+         ${c.tense==='past' && c.verb.pastNote ? '<div class="nudge-text">⚠️ '+esc(c.verb.pastNote)+'</div>':''}
+         ${outMsg}<div class="row">${tableBtn}${nextTxt}</div></div>`;
+  $('tableBtn').addEventListener('click', () => openTable(c));
+  if(over) $('resultsBtn').addEventListener('click', showEnd);
+  lever.classList.remove('busy');
+  $('cabinet').focus({preventScroll:true});
+}
+
+function nudge(el){ el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge'); el.focus({preventScroll:true}); }
+
+/* ---------- HUD ---------- */
+function updateHud(){
+  $('spinPill').textContent = `Spin ${Math.min(S.spinNo,ROUND)}/${ROUND}`;
+  const hp = $('heartsPill');
+  let h = '';
+  for(let i=0;i<3;i++) h += `<span class="${i>=S.hearts?'lost':''}">❤️</span>`;
+  if(hp.dataset.h !== String(S.hearts)){
+    const lostNow = hp.dataset.h !== undefined && +hp.dataset.h > S.hearts;
+    hp.innerHTML = h; hp.dataset.h = S.hearts;
+    if(lostNow && hp.children[S.hearts]) hp.children[S.hearts].classList.add('pop');
+  }
+  const cv = $('coinVal');
+  if(cv.textContent !== String(S.coins)){ cv.textContent = S.coins; const p=$('coinPill'); p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); }
+  $('streakVal').textContent = S.streak;
+  const lit = S.streak===0 ? 0 : (S.streak % 3 === 0 ? 3 : S.streak % 3);
+  [...$('jpDots').children].forEach((d,i) => d.classList.toggle('on', i < lit));
+}
+
+/* =====================================================================
+   FX
+   ===================================================================== */
+const fx = $('fx');
+function coinShower(n){
+  if(reduced) n = Math.min(n,4);
+  const r = $('trayMouth').getBoundingClientRect();
+  for(let i=0;i<n;i++){
+    const c = document.createElement('div');
+    c.className = 'coin'; c.textContent = '★';
+    c.style.left = (r.left + r.width*0.2 + Math.random()*r.width*0.6 - 13)+'px';
+    c.style.top = (r.top - 6)+'px';
+    c.style.setProperty('--dx', (Math.random()*160-80)+'px');
+    c.style.setProperty('--dy', (60+Math.random()*90)+'px');
+    c.style.setProperty('--rot', (Math.random()*720-360)+'deg');
+    c.style.animationDelay = (i*45)+'ms';
+    fx.appendChild(c);
+    setTimeout(() => c.remove(), 1300 + i*45);
+  }
+}
+function popText(txt, anchor, minus){
+  const r = anchor.getBoundingClientRect();
+  const p = document.createElement('div');
+  p.className = 'plus'+(minus?' minus':''); p.textContent = txt;
+  p.style.left = (r.left + r.width/2)+'px'; p.style.top = (r.top)+'px';
+  fx.appendChild(p); setTimeout(() => p.remove(), 1150);
+}
+function confetti(n){
+  if(reduced) return;
+  const cols = ['#FE98C0','#80EB3D','#3DD0EB','#EB583D','#FFD84D','#fff'];
+  for(let i=0;i<n;i++){
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = (Math.random()*100)+'vw';
+    c.style.background = pickR(cols);
+    c.style.borderRadius = Math.random()<.4 ? '50%' : '3px';
+    c.style.setProperty('--dx', (Math.random()*200-100)+'px');
+    c.style.setProperty('--rot', (Math.random()*1080)+'deg');
+    c.style.animationDuration = (1.8+Math.random()*1.6)+'s';
+    c.style.animationDelay = (Math.random()*.4)+'s';
+    fx.appendChild(c); setTimeout(() => c.remove(), 4000);
+  }
+}
+function showJackpot(){
+  const frame = $('frame');
+  frame.classList.add('party'); setTimeout(() => frame.classList.remove('party'), 2600);
+  confetti(110);
+  const j = document.createElement('div');
+  j.className = 'jackpot';
+  j.innerHTML = '<div class="jp">JACKPOT!</div><div class="jp-sub">3 in a row · +50 🪙</div>';
+  document.body.appendChild(j); setTimeout(() => j.remove(), 2450);
+}
+
+/* =====================================================================
+   CONJUGATION CARD
+   ===================================================================== */
+let cardVerb = null, cardCur = null;
+function openTable(c){
+  cardVerb = c.verb; cardCur = c;
+  $('mTitle').textContent = c.verb.inf;
+  $('mSub').textContent = c.verb.en + ' · ' + (c.verb.group==='first' ? '1st conjugation' : c.verb.group==='second' ? '2nd conjugation' : 'tricky verb');
+  $('tabs').innerHTML = TENSE_KEYS.map(t =>
+    `<button type="button" role="tab" class="tab t-${t}" data-t="${t}" aria-selected="false">${TENSES[t].icon} ${TENSES[t].label}</button>`).join('');
+  selectTab(c.tense);
+  $('modal').hidden = false;
+  $('closeModal').focus();
+}
+function selectTab(t){
+  [...$('tabs').children].forEach(b => b.setAttribute('aria-selected', b.dataset.t===t));
+  const v = cardVerb, c = cardCur;
+  let rows = [], note = '';
+  if(t==='present'){
+    const who = ['я','ты','он / она','мы','вы','они'];
+    rows = v.pres.map((f,i) => [who[i], htmlForm(f), c.tense==='present' && c.pron.i===i]);
+    note = v.group==='tricky' ? v.note : (v.note || PRESENT_RULE[v.group]);
+  } else if(t==='past'){
+    const key = c.tense==='past' ? (c.pron.past || c.gender) : null;
+    rows = [
+      ['он · я / ты 👨', htmlForm(pastForm(v,'m')), key==='m'],
+      ['она · я / ты 👩', htmlForm(pastForm(v,'f')), key==='f'],
+      ['оно', htmlForm(pastForm(v,'n')), false],
+      ['мы · вы · они', htmlForm(pastForm(v,'pl')), key==='pl']
+    ];
+    note = v.pastNote || 'Remove -ть, add -л / -ла / -ло / -ли.';
+  } else {
+    if(v.noFuture){
+      $('mBody').innerHTML = `<div class="card-note">⏩ <b>Not practised in this game.</b> «буду ${esc(v.inf)}» sounds unnatural at A1.
+        Russians usually say <b>${esc(v.noFuture)}</b> instead (a perfective form you’ll meet later).</div>`;
+      return;
+    }
+    const who = ['я','ты','он / она','мы','вы','они'];
+    rows = who.map((w,i) => [w, futureHtml(v,i), c.tense==='future' && c.pron.i===i]);
+    note = 'быть (буду, будешь…) + infinitive.';
+  }
+  $('mBody').innerHTML = `<table class="ctable"><tbody>${rows.map(r =>
+    `<tr class="${r[2]?'cur':''}"><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table>
+    <div class="card-note">💡 ${esc(note)}</div>`;
+}
+$('tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if(b) selectTab(b.dataset.t); });
+function closeModal(){ $('modal').hidden = true; if(S.screen==='game') $('cabinet').focus({preventScroll:true}); }
+$('closeModal').addEventListener('click', closeModal);
+$('modal').addEventListener('click', e => { if(e.target===$('modal')) closeModal(); });
+
+/* =====================================================================
+   ON-SCREEN KEYBOARD (ЙЦУКЕН)
+   ===================================================================== */
+const KROWS = ['йцукенгшщзхъ','фывапролджэ','ячсмитьбюё'];
+(function buildKbd(){
+  let h = '';
+  KROWS.forEach((row,ri) => {
+    h += '<div class="kbd-row">';
+    [...row].forEach(ch => h += `<button type="button" class="key" data-k="${ch}">${ch}</button>`);
+    if(ri===2) h += '<button type="button" class="key wide" data-k="back" aria-label="Backspace">⌫</button>';
+    h += '</div>';
+  });
+  h += '<div class="kbd-row"><button type="button" class="key space" data-k=" ">space</button><button type="button" class="key wide" data-k="enter" aria-label="Check">✓</button></div>';
+  $('kbd').innerHTML = h;
+})();
+function typeKey(k){
+  const inp = $('answer');
+  if(inp.disabled) return;
+  if(k==='enter'){ check(); return; }
+  let s = inp.selectionStart, e = inp.selectionEnd;
+  if(s==null){ s = e = inp.value.length; }
+  if(k==='back'){
+    if(s===e && s>0) s--;
+    inp.value = inp.value.slice(0,s) + inp.value.slice(e);
+    inp.setSelectionRange(s,s);
+  } else {
+    inp.value = inp.value.slice(0,s) + k + inp.value.slice(e);
+    inp.setSelectionRange(s+1,s+1);
+  }
+}
+$('kbd').addEventListener('pointerdown', e => {
+  const b = e.target.closest('.key'); if(!b) return;
+  e.preventDefault();               // keep focus in the input, no native keyboard pop-up
+  b.classList.add('down'); setTimeout(() => b.classList.remove('down'), 120);
+  typeKey(b.dataset.k);
+});
+$('kbd').addEventListener('click', e => {   // keyboard users (Enter on a focused key)
+  if(e.detail!==0) return;
+  const b = e.target.closest('.key'); if(b) typeKey(b.dataset.k);
+});
+function setKbd(on){
+  $('kbd').hidden = !on;
+  $('kbdBtn').setAttribute('aria-pressed', on);
+  $('kbdBtn').classList.toggle('blue', on);
+  $('answer').setAttribute('inputmode', on ? 'none' : 'text');
+  store.set('conjSlots:kbd', on ? '1' : '0');
+}
+$('kbdBtn').addEventListener('click', () => { setKbd($('kbd').hidden); if(!$('answer').disabled) $('answer').focus({preventScroll:true}); });
+setKbd(store.get('conjSlots:kbd')==='1');
+
+/* =====================================================================
+   END SCREEN
+   ===================================================================== */
+function showEnd(){
+  S.phase = 'over';
+  const acc = S.answered ? Math.round(S.correct/S.answered*100) : 0;
+  const prev = getBest();
+  const isNew = prev===null || S.coins > prev;
+  if(isNew) store.set(bestKey(), String(S.coins));
+
+  const outOfHearts = S.hearts<=0 && S.answered < ROUND;
+  $('endTitle').textContent = outOfHearts ? 'Out of hearts! 💔' : (acc===100 ? 'Perfect round! 🏆' : acc>=70 ? 'Great spinning! 🎉' : 'Round complete! 🎰');
+  $('endSub').textContent = `${S.correct} of ${S.answered} correct · ${GROUPS[S.group].label} · ${TENSE_PICKS[S.tense].label}`;
+  $('stScore').textContent = S.coins;
+  $('stNew').innerHTML = isNew ? '<span class="newbest">NEW BEST!</span>' : `<span class="newbest" style="color:#fff">Best: ${prev}</span>`;
+  $('stStreak').textContent = S.bestStreak;
+  $('stAcc').textContent = acc+'%';
+
+  const shownTenses = S.tense==='mix' ? TENSE_KEYS : [S.tense];
+  $('tenseAcc').innerHTML = shownTenses.map(t => {
+    const p = S.per[t], pct = p.n ? Math.round(p.c/p.n*100) : 0;
+    return `<div class="ta-row"><span class="ta-chip t-${t}">${TENSES[t].icon} ${TENSES[t].label}</span>
+      <div class="bar"><i class="${pct===0?'zero':''}" data-w="${pct}"></i></div>
+      <span class="ta-val">${p.n ? p.c+'/'+p.n+' · '+pct+'%' : '—'}</span></div>`;
+  }).join('');
+
+  $('mistakeList').innerHTML = S.mistakes.length
+    ? S.mistakes.map(m => `<li>
+        <span class="q"><span class="chip ta-chip t-${m.tense}">${TENSES[m.tense].icon} ${TENSES[m.tense].label}</span>
+          <b>${esc(m.pron)}</b> + <b>${esc(m.verb)}</b> <span style="opacity:.65">(${esc(m.en)})</span></span>
+        <span class="wrong">${esc(m.typed)}</span><span class="arrow">→</span><span class="right">${m.html}</span></li>`).join('')
+    : '<li style="background:var(--green)">🎉 No mistakes — flawless!</li>';
+
+  show('end');
+  setTimeout(() => document.querySelectorAll('#tenseAcc .bar i').forEach(i => i.style.width = i.dataset.w+'%'), 120);
+}
+$('againBtn').addEventListener('click', startRound);
+$('modeBtn').addEventListener('click', () => { renderOpts(); show('start'); });
+
+/* =====================================================================
+   GLOBAL KEYS
+   ===================================================================== */
+document.addEventListener('keydown', e => {
+  if(!$('modal').hidden){ if(e.key==='Escape') closeModal(); return; }
+  if(S.screen!=='game') return;
+  if(e.key!=='Enter' && e.key!==' ') return;
+  const tag = e.target.tagName;
+  if(tag==='BUTTON' || tag==='A' || tag==='INPUT' || tag==='TEXTAREA') return;   // let them work normally
+  if(!canSpin()) return;
+  e.preventDefault();
+  spin();
+});
+
+let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if(S.screen==='game') buildBulbs(); }, 150); });
+
+renderOpts();
+})();
+</script>
+</body>
+</html>
